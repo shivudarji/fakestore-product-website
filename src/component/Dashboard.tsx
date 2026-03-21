@@ -19,7 +19,7 @@ interface Product {
 }
 
 const Dashboard: React.FC = () => {
-  const { isLoggedIn } = useAuth(); 
+  const { isLoggedIn } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -27,36 +27,49 @@ const Dashboard: React.FC = () => {
 
   const [showModal, setShowModal] = useState<boolean>(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
- 
+
   // Extract unique categories from products
   const categories = Array.from(new Set(products.map(product => product.category)));
 
   useEffect(() => {
-    if(isLoggedIn)
-    {
-    loadProducts();
+    if (isLoggedIn) {
+      loadProducts();
 
     }
   }, [isLoggedIn]);
 
   const loadProducts = async () => {
+    const stored = localStorage.getItem("products");
     try {
       setLoading(true);
       setError(null);
+
       const res = await fetch("https://fakestoreapi.com/products");
 
       if (!res.ok) throw new Error("Failed to fetch products");
 
       const data: Product[] = await res.json();
+
+      localStorage.setItem("products", JSON.stringify(data));
+
       setProducts(data);
-      setFilteredProducts(data); // Initialize filtered products
-    } catch (err) {
+      setFilteredProducts(data);
+    } catch {
       setError("Unable to load products");
     } finally {
       setLoading(false);
     }
-  };
+    // }
+    // if (stored) {
+    //   const localData = JSON.parse(stored);
+    //   setProducts(localData);
+    //   setFilteredProducts(localData);
+    //   setLoading(false);
+    //   return;
+    // }
 
+
+  };
   // Search handler
   const handleSearch = (searchTerm: string) => {
     if (!searchTerm.trim()) {
@@ -64,7 +77,7 @@ const Dashboard: React.FC = () => {
       return;
     }
 
-    const filtered = products.filter(product => 
+    const filtered = products.filter(product =>
       product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.category.toLowerCase().includes(searchTerm.toLowerCase())
@@ -77,7 +90,7 @@ const Dashboard: React.FC = () => {
     if (category === 'all') {
       setFilteredProducts(products);
     } else {
-      const filtered = products.filter(product => 
+      const filtered = products.filter(product =>
         product.category.toLowerCase() === category.toLowerCase()
       );
       setFilteredProducts(filtered);
@@ -101,35 +114,48 @@ const Dashboard: React.FC = () => {
 
   if (loading)
     return (
-    <div
-  className="d-flex justify-content-center align-items-center"
-  style={{ height: "50vh",margin:'100px 590px',color:'white' }}
->
-  <div className="text-center">
-    <Spinner animation="border" className="text-center"/>
-    <p>Loading products...</p>
-  </div>
-</div>
+      <div
+        className="d-flex justify-content-center align-items-center"
+        style={{ height: "50vh", margin: '100px 590px', color: 'white' }}
+      >
+        <div className="text-center">
+          <Spinner animation="border" className="text-center" />
+          <p>Loading products...</p>
+        </div>
+      </div>
 
     );
 
   if (error)
     return (
-<div className="d-flex justify-content-center mt-4">
-  <Alert variant="danger" className="text-center">
-    <p>{error}</p>
-    <Button onClick={loadProducts}>Retry</Button>
-  </Alert>
-</div>
+      <div className="d-flex justify-content-center mt-4">
+        <Alert variant="danger" className="text-center">
+          <p>{error}</p>
+          <Button onClick={loadProducts}>Retry</Button>
+        </Alert>
+      </div>
 
 
 
     );
+  const handleDeleteSuccess = (id: number) => {
+    const updated = products.filter((item) => item.id !== id);
 
+    setProducts(updated);
+    setFilteredProducts(updated);
+  };
+  const handleUpdateSuccess = (updatedProduct: Product) => {
+    const updated = products.map((item) =>
+      item.id === updatedProduct.id ? updatedProduct : item
+    );
+
+    setProducts(updated);
+    setFilteredProducts(updated);
+  };
   return (
     <>
-      <HeaderNavbar/>
-      
+      <HeaderNavbar />
+
       {/* Filter Section with all props */}
       <FilterSection
         productCount={filteredProducts.length}
@@ -144,6 +170,9 @@ const Dashboard: React.FC = () => {
           showModal={showModal}
           product={selectedProduct}
           onClose={closeModal}
+          onDeleteSuccess={handleDeleteSuccess}
+          onUpdateSuccess={handleUpdateSuccess}
+
         />
       )}
 

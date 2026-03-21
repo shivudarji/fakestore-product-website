@@ -12,12 +12,12 @@ interface FilterSectionProps {
   categories?: string[];
 }
 
-const FilterSection: React.FC<FilterSectionProps> = ({ 
-  productCount = 0, 
-  onSearch, 
-  onCategoryChange, 
+const FilterSection: React.FC<FilterSectionProps> = ({
+  productCount = 0,
+  onSearch,
+  onCategoryChange,
   onRefresh,
-  categories = [] 
+  categories = []
 }) => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -68,9 +68,9 @@ const FilterSection: React.FC<FilterSectionProps> = ({
                       className="search-input"
                     />
                     {searchTerm && (
-                      <Button 
+                      <Button
                         type="button"
-                        variant="link" 
+                        variant="link"
                         className="clear-search-btn"
                         onClick={handleClearSearch}
                         title="Clear search"
@@ -78,9 +78,9 @@ const FilterSection: React.FC<FilterSectionProps> = ({
                         ×
                       </Button>
                     )}
-                    <Button 
-                      type="submit" 
-                      variant="primary" 
+                    <Button
+                      type="submit"
+                      variant="primary"
                       className="search-btn"
                     >
                       Search
@@ -90,14 +90,14 @@ const FilterSection: React.FC<FilterSectionProps> = ({
               </Col>
 
               {/* Category Filter */}
-              <Col xs={12} md={3} lg={2}>
+              <Col xs={9} md={3} lg={2}>
                 <Dropdown className="category-filter">
                   <Dropdown.Toggle variant="outline" className="filter-toggle">
                     <FaFilter className="filter-icon" />
                     {selectedCategory === 'all' ? 'All Categories' : selectedCategory}
                   </Dropdown.Toggle>
                   <Dropdown.Menu className="filter-menu">
-                    <Dropdown.Item 
+                    <Dropdown.Item
                       onClick={() => handleCategorySelect('all')}
                       className={selectedCategory === 'all' ? 'active' : ''}
                     >
@@ -105,7 +105,7 @@ const FilterSection: React.FC<FilterSectionProps> = ({
                     </Dropdown.Item>
                     <Dropdown.Divider />
                     {categories.map((category, index) => (
-                      <Dropdown.Item 
+                      <Dropdown.Item
                         key={index}
                         onClick={() => handleCategorySelect(category)}
                         className={selectedCategory === category ? 'active' : ''}
@@ -119,8 +119,8 @@ const FilterSection: React.FC<FilterSectionProps> = ({
 
               {/* Refresh Button */}
               <Col xs={12} md={2} lg={2}>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="refresh-btn"
                   onClick={handleRefresh}
                   title="Refresh and clear filters"

@@ -22,16 +22,18 @@ interface Props {
   showModal: boolean;
   product: Product;
   onClose: () => void;
+  onUpdateSuccess?: (updatedProduct: Product) => void;
 
   // IMPORTANT ⭐ parent list update
   onDeleteSuccess?: (id: number) => void;
 }
 
-const ProductDetailModal: React.FC<Props> = ({ 
-  showModal, 
-  product, 
+const ProductDetailModal: React.FC<Props> = ({
+  showModal,
+  product,
   onClose,
-  onDeleteSuccess
+  onDeleteSuccess,
+  onUpdateSuccess
 }) => {
 
   const [zoom, setZoom] = useState(false);
@@ -53,21 +55,26 @@ const ProductDetailModal: React.FC<Props> = ({
     );
 
   // ======================= DELETE ==========================
-  const handleDelete = (id:any) => {
-    console.warn('id',id)
+  const handleDelete = (id: number) => {
     confirmAlert("Do you really want to delete this product?", () => {
       setLoading(true);
 
-      deleteProduct(id, (response:any) => {
+      deleteProduct(id, (response: any) => {
         setLoading(false);
 
         if (response) {
           successMessage("Product deleted successfully");
 
-          // Update parent list
-          // onDeleteSuccess && onDeleteSuccess(product.id);
+          const products = JSON.parse(localStorage.getItem("products") || "[]");
 
-          // Close modal
+          const updatedProducts = products.filter(
+            (item: { id: number }) => item.id !== id
+          );
+
+          localStorage.setItem("products", JSON.stringify(updatedProducts));
+
+          onDeleteSuccess && onDeleteSuccess(id);
+
           onClose();
         } else {
           errorMessage("Failed to delete product");
@@ -77,13 +84,26 @@ const ProductDetailModal: React.FC<Props> = ({
   };
   // ==========================================================
 
-
   const handleSave = async () => {
     setLoading(true);
 
     setTimeout(() => {
       const updated = { ...data, ...editData };
+
+      const products = JSON.parse(localStorage.getItem("products") || "[]");
+
+      const updatedProducts = products.map((item: Product) =>
+        item.id === data.id ? updated : item
+      );
+
+      localStorage.setItem("products", JSON.stringify(updatedProducts));
+
       setData(updated);
+
+      onUpdateSuccess && onUpdateSuccess(updated);
+
+      successMessage("Product updated successfully");
+
       setIsEdit(false);
       setLoading(false);
     }, 800);
@@ -141,7 +161,7 @@ const ProductDetailModal: React.FC<Props> = ({
                   </Button>
 
                   {/* ⭐ DELETE BUTTON HERE */}
-                  <Button variant="outline-danger" onClick={()=>{handleDelete(data.id)}}>
+                  <Button variant="outline-danger" onClick={() => { handleDelete(data.id) }}>
                     {loading ? "Deleting..." : "Delete"}
                   </Button>
                 </>
@@ -222,7 +242,7 @@ const ProductDetailModal: React.FC<Props> = ({
         </Modal.Body>
 
         <Modal.Footer>
-         
+
         </Modal.Footer>
       </Modal>
 
